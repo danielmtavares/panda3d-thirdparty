@@ -18,6 +18,12 @@ project(panda3d-thirdparty)
 
 include(ExternalProject)
 
+# Idempotent, non-interactive patch apply for ExternalProject rebuilds.
+# See apply_patch.cmake.  Use as:
+#   PATCH_COMMAND ${CMAKE_COMMAND} -D "PATCH_FILE=.../patches/foo.patch"
+#                 -P "${THIRDPARTY_APPLY_PATCH_SCRIPT}"
+set(THIRDPARTY_APPLY_PATCH_SCRIPT "${CMAKE_CURRENT_LIST_DIR}/apply_patch.cmake")
+
 set(DEFAULT_ENABLE ON)
 if(DISABLE_ALL)
   set(DEFAULT_ENABLE OFF)
@@ -242,7 +248,7 @@ if(BUILD_PNG)
     GIT_REPOSITORY https://github.com/glennrp/libpng.git
     GIT_TAG 2b978915d82377df13fcbb1fb56660195ded868a #v1.6.50
 
-    PATCH_COMMAND patch -p1 < ${CMAKE_CURRENT_LIST_DIR}/patches/png-1.6.50-arm-neon.patch
+    PATCH_COMMAND ${CMAKE_COMMAND} -D "PATCH_FILE=${CMAKE_CURRENT_LIST_DIR}/patches/png-1.6.50-arm-neon.patch" -P "${THIRDPARTY_APPLY_PATCH_SCRIPT}"
 
     CMAKE_ARGS ${COMMON_CMAKE_ARGS}
       -DCMAKE_PREFIX_PATH=${THIRDPARTY_DIR}/zlib
@@ -271,7 +277,7 @@ if(BUILD_ASSIMP)
     GIT_REPOSITORY https://github.com/assimp/assimp.git
     GIT_TAG 8134cae998ec0e3a44a6ec8330b681f3981107b7 #v5.1.6
 
-    PATCH_COMMAND patch -p1 < ${CMAKE_CURRENT_LIST_DIR}/patches/assimp-5.1.6-no-werror.patch
+    PATCH_COMMAND ${CMAKE_COMMAND} -D "PATCH_FILE=${CMAKE_CURRENT_LIST_DIR}/patches/assimp-5.1.6-no-werror.patch" -P "${THIRDPARTY_APPLY_PATCH_SCRIPT}"
 
     CMAKE_ARGS ${COMMON_CMAKE_ARGS}
       -DCMAKE_PREFIX_PATH=${THIRDPARTY_DIR}/zlib
@@ -300,7 +306,7 @@ if(BUILD_BULLET)
     #URL https://github.com/bulletphysics/bullet3/archive/2.83.7.tar.gz
     #URL_HASH SHA256=919087c764d0e93555c6ef0830c8951a9caafea99f52ac8b366e96adbe0112ed
 
-    PATCH_COMMAND patch -p1 < ${CMAKE_CURRENT_LIST_DIR}/patches/bullet-btvector3-shuffle.patch
+    PATCH_COMMAND ${CMAKE_COMMAND} -D "PATCH_FILE=${CMAKE_CURRENT_LIST_DIR}/patches/bullet-btvector3-shuffle.patch" -P "${THIRDPARTY_APPLY_PATCH_SCRIPT}"
 
     CMAKE_ARGS ${COMMON_CMAKE_ARGS}
       -DINSTALL_LIBS=ON
@@ -348,7 +354,7 @@ if(BUILD_HARFBUZZ)
     URL http://www.panda3d.org/download/noversion/harfbuzz-2.6.7.tar.xz
     URL_HASH SHA256=49e481d06cdff97bf68d99fa26bdf785331f411614485d892ea4c78eb479b218
 
-    PATCH_COMMAND patch -p1 < ${CMAKE_CURRENT_LIST_DIR}/patches/harfbuzz-2.6-remove-dead-code.patch
+    PATCH_COMMAND ${CMAKE_COMMAND} -D "PATCH_FILE=${CMAKE_CURRENT_LIST_DIR}/patches/harfbuzz-2.6-remove-dead-code.patch" -P "${THIRDPARTY_APPLY_PATCH_SCRIPT}"
 
     CMAKE_ARGS ${COMMON_CMAKE_ARGS}
       -DCMAKE_PREFIX_PATH=${CMAKE_CURRENT_BINARY_DIR}/freetype-nohb
@@ -380,7 +386,7 @@ if(BUILD_FREETYPE)
     URL http://www.panda3d.org/download/noversion/freetype-2.7.1.tar.gz
     URL_HASH SHA256=162ef25aa64480b1189cdb261228e6c5c44f212aac4b4621e28cf2157efb59f5
 
-    PATCH_COMMAND patch -p1 < ${CMAKE_CURRENT_LIST_DIR}/patches/freetype-2.7.1-harfbuzz-icu.patch
+    PATCH_COMMAND ${CMAKE_COMMAND} -D "PATCH_FILE=${CMAKE_CURRENT_LIST_DIR}/patches/freetype-2.7.1-harfbuzz-icu.patch" -P "${THIRDPARTY_APPLY_PATCH_SCRIPT}"
 
     CMAKE_ARGS ${COMMON_CMAKE_ARGS}
       -DCMAKE_PREFIX_PATH=${THIRDPARTY_DIR}/zlib;${THIRDPARTY_DIR}/harfbuzz
@@ -489,7 +495,7 @@ if(BUILD_OPENAL)
 
     # Don't use aligned global allocator new, see kcat/openal-soft#1066
     # This can be removed when we move to a minimum of macOS 10.13
-    PATCH_COMMAND patch -p1 < ${CMAKE_CURRENT_LIST_DIR}/patches/openal-1.24.3-no-aligned-alloc.patch
+    PATCH_COMMAND ${CMAKE_COMMAND} -D "PATCH_FILE=${CMAKE_CURRENT_LIST_DIR}/patches/openal-1.24.3-no-aligned-alloc.patch" -P "${THIRDPARTY_APPLY_PATCH_SCRIPT}"
 
     CMAKE_ARGS ${COMMON_CMAKE_ARGS}
       -DLIBTYPE=STATIC
@@ -543,7 +549,7 @@ if(BUILD_SQUISH)
     URL_HASH SHA256=aec3428badafdbb3b0ed1ea3a385a8029e65694282459f61b4a538963e8cada3
 
     PATCH_COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_CURRENT_LIST_DIR}/libsquish.cmake <SOURCE_DIR>/CMakeLists.txt
-          COMMAND patch -p1 < ${CMAKE_CURRENT_LIST_DIR}/patches/squish-1.10-sse.patch
+          COMMAND ${CMAKE_COMMAND} -D "PATCH_FILE=${CMAKE_CURRENT_LIST_DIR}/patches/squish-1.10-sse.patch" -P "${THIRDPARTY_APPLY_PATCH_SCRIPT}"
 
     CMAKE_ARGS ${COMMON_CMAKE_ARGS}
       -DCMAKE_PREFIX_PATH=${THIRDPARTY_DIR}/png
@@ -623,7 +629,7 @@ if(BUILD_EIGEN)
     URL_HASH SHA256=7985975b787340124786f092b3a07d594b2e9cd53bbfe5f3d9b1daee7d55f56f
 
     # Suppresses warning on MSVC
-    PATCH_COMMAND patch -p1 < ${CMAKE_CURRENT_LIST_DIR}/patches/eigen-3.3.9-bad-alloc.patch
+    PATCH_COMMAND ${CMAKE_COMMAND} -D "PATCH_FILE=${CMAKE_CURRENT_LIST_DIR}/patches/eigen-3.3.9-bad-alloc.patch" -P "${THIRDPARTY_APPLY_PATCH_SCRIPT}"
 
     # No need to build anything; just copy over the Eigen directory.
     CONFIGURE_COMMAND ""
@@ -744,7 +750,7 @@ if(BUILD_OPENSSL AND MSVC)
     BUILD_COMMAND nmake build_libs
     BUILD_IN_SOURCE 1
 
-    PATCH_COMMAND patch -p1 < ${CMAKE_CURRENT_LIST_DIR}/patches/openssl-1.1.1-no-pdb.patch
+    PATCH_COMMAND ${CMAKE_COMMAND} -D "PATCH_FILE=${CMAKE_CURRENT_LIST_DIR}/patches/openssl-1.1.1-no-pdb.patch" -P "${THIRDPARTY_APPLY_PATCH_SCRIPT}"
 
     INSTALL_COMMAND nmake install_dev
     INSTALL_DIR ${THIRDPARTY_DIR}/openssl
@@ -951,7 +957,7 @@ if(BUILD_GLSLANG)
     GIT_TAG 06c267049a53ee407739848e9fbd8e01f938e67e
     # Note, this requires CMake 3.22.1
 
-    PATCH_COMMAND patch -p1 < ${CMAKE_CURRENT_LIST_DIR}/patches/glslang-no-std-filesystem.patch
+    PATCH_COMMAND ${CMAKE_COMMAND} -D "PATCH_FILE=${CMAKE_CURRENT_LIST_DIR}/patches/glslang-no-std-filesystem.patch" -P "${THIRDPARTY_APPLY_PATCH_SCRIPT}"
 
     CMAKE_ARGS ${COMMON_CMAKE_ARGS}
       -DBUILD_EXTERNAL=OFF
@@ -1023,7 +1029,7 @@ if(BUILD_SPIRV_TOOLS)
     GIT_TAG f289d047f49fb60488301ec62bafab85573668cc # vulkan-sdk-1.4.309
     # Note, this requires CMake 3.17, newer versions require CMake 3.22
 
-    PATCH_COMMAND patch -p1 < ${CMAKE_CURRENT_LIST_DIR}/patches/spirv-tools-config-package-dir.patch
+    PATCH_COMMAND ${CMAKE_COMMAND} -D "PATCH_FILE=${CMAKE_CURRENT_LIST_DIR}/patches/spirv-tools-config-package-dir.patch" -P "${THIRDPARTY_APPLY_PATCH_SCRIPT}"
 
     CMAKE_ARGS ${COMMON_CMAKE_ARGS}
       -DSPIRV-Headers_SOURCE_DIR=${CMAKE_CURRENT_BINARY_DIR}/spirv-headers-prefix/src/spirv-headers
@@ -1046,7 +1052,7 @@ if(BUILD_OPENCV)
     GIT_REPOSITORY https://github.com/opencv/opencv.git
     GIT_TAG 6484732509400ff1cfed4ba44b4c8a1a11799e40 # 2.4.3
 
-    PATCH_COMMAND patch -p1 < ${CMAKE_CURRENT_LIST_DIR}/patches/opencv-2.4.3-highgui-avfoundation.patch
+    PATCH_COMMAND ${CMAKE_COMMAND} -D "PATCH_FILE=${CMAKE_CURRENT_LIST_DIR}/patches/opencv-2.4.3-highgui-avfoundation.patch" -P "${THIRDPARTY_APPLY_PATCH_SCRIPT}"
 
     CMAKE_ARGS ${COMMON_CMAKE_ARGS}
       -DBUILD_SHARED_LIBS=ON
