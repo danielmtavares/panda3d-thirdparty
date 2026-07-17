@@ -4,3 +4,6 @@
 /freebsd-libs-*/
 /linux-libs-*/
 /win-libs-*/
+
+# macOS
+.DS_Store
